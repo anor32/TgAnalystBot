@@ -18,18 +18,16 @@ class BotAnalyst:
         self.disp = Dispatcher()
         self.ai_model = AimlBots()
         self.db = DBController()
-        # self.__register_handlers()
+        self.__register_handlers()
 
     def __register_handlers(self):
         @self.disp.message(F.text)
         async def listen_request(message: Message):
-            user_query = message.text
-            prompt = f"""Ты — SQL-генератор. На основе запроса на русском языке генерируй только корректный SELECT-запрос для базы данных видео. Если не можешь, верни "Ошибка".
-            Парси даты: "28 ноября 2025" → '2025-11-28'.
-            Схема БД:
-            videos: id, creator_id, video_created_at, views_count, likes_count, comments_count, reports_count, created_at, updated_at.
-            video_snapshots: id, video_id, views_count, likes_count, comments_count, reports_count, delta_views_count, delta_likes_count, delta_comments_count, delta_reports_count, created_at, updated_at.
-            Запрос: {user_query}"""
+            user_query = f"Запрос Пользователя {message.text}"
+
+            with open('prompt.txt', 'r', encoding='utf-8') as f:
+                prompt = f.read() + user_query
+
 
             sql_query = self.ai_model.generate_sql_query(prompt)
             if sql_query.lower() == 'ошибка':
