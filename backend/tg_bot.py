@@ -42,6 +42,7 @@ class BotAnalyst:
                     print(e,"ошибка неверный запрос ")
 
     async def main(self):
+        print('Бот успешно запущен')
         await self.disp.start_polling(self.bot)
 
 
