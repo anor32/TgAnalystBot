@@ -36,6 +36,9 @@ services:
         POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
         POSTGRESQL_PORT: ${POSTGRESQL_PORT}
         POSTGRESQL_HOST: postgres
+        OPENAI_API_KEY: ${OPENAI_API_KEY}
+        BOT_TOKEN: ${BOT_TOKEN}
+        bot_name: ${bot_name}
 
 
     command: >
