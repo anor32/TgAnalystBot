@@ -44,12 +44,13 @@ class DBController(BaseService):
             for video in videos:
                 models_to_base.append(self.separate_relation(video, VideoSnapshot))
             super().create_all(models_to_base)
-
-    def send_raw_sql_query(self,raw_query):
+    @staticmethod
+    def send_raw_sql_query(raw_query):
         with engine.connect()  as conn:
             query = text(raw_query)
-            conn.execute(query)
-
+            result = conn.execute(query)
+            answer = result.scalar()
+        return answer
 
 
 
