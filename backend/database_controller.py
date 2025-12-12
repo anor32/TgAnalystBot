@@ -38,6 +38,7 @@ class DBController(BaseService):
 
 
     def load_from_json(self,json_path):
+    
         with open(json_path, 'r') as f:
             videos = load(f)['videos']
             models_to_base =[]
@@ -54,7 +55,6 @@ class DBController(BaseService):
 
 
 
-if __name__ == '__main__':
-    dbc = DBController()
+
 
 
