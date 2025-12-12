@@ -36,3 +36,4 @@ typer==0.20.0
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 yarl==1.22.0
+alembic == 1.17.2
