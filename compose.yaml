@@ -1,0 +1,55 @@
+services:
+
+
+  postgres:
+    image: postgres:17
+    container_name: TgBotDB
+
+    environment:
+        POSTGRES_USER: ${POSTGRESQL_USER}
+        POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+        POSTGRES_DB: ${POSTGRESQL_DATABASE}
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRESQL_USER} -d ${POSTGRESQL_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+  app:
+
+    build: .
+    tty: true
+    image: tganalyst
+    container_name: tgAnalyst
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+        POSTGRESQL_USER: ${POSTGRESQL_USER}
+        POSTGRESQL_PASSWORD: ${POSTGRESQL_PASSWORD}
+        POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
+        POSTGRESQL_PORT: ${POSTGRESQL_PORT}
+        POSTGRESQL_HOST: postgres
+
+
+    command: >
+      bash -c "
+      python -m backend.commands.manage_db -op create &&
+      alembic upgrade head &&
+      python -m backend.commands.manage_db -op load -p videos.json &&
+      python -m backend.tg_bot
+      "
+
+    ports:
+      - '127.0.0.1:8030:8030'
+
+
+
+volumes:
+  postgres_data:
