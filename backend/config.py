@@ -12,5 +12,6 @@ SQL_DB_URL = (f"postgresql://{os.getenv('POSTGRESQL_USER')}"
 
 BOT_TOKEN = os.getenv('BOT_TOKEN')
 engine = create_engine(SQL_DB_URL)
+DB_NAME = os.getenv('POSTGRESQL_DATABASE')
 
 session_local = sessionmaker(autoflush=False, autocommit=False, bind= engine)
