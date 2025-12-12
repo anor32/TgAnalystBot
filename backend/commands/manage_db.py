@@ -26,7 +26,7 @@ def main(
         drop_db()
     elif operation == 'load':
         try:
-
+            print('загрузка данных из json')
             DBController().load_from_json(json_path)
         except Exception as e:
             print('ошибка неверно передан путь или что то другое',e)
@@ -38,11 +38,12 @@ def main(
 
 def create_db():
     """создает базу данных на основе env"""
+    print('cоздание базы')
     db_exist = check_db()
-    if  db_exist:
+    if not db_exist:
         with server_engine.connect() as conn:
             conn.execution_options(isolation_level="AUTOCOMMIT")
-            stmt = text(f"CREATE DATABASE {DB_NAME}")
+            stmt = text(f"CREATE DATABASE IF EXISTS {DB_NAME}")
             conn.execute(stmt)
 
         print('База данных создана успешно')
@@ -70,14 +71,18 @@ def check_db():
                 text("SELECT 1 FROM pg_database WHERE datname = :db_name"),
                 {"db_name": DB_NAME}
             )
+            db_exists = result.scalars()
     except Exception as e:
         print('Ошибка базы данных')
         print(e)
         return False
-    print('c базой все в порядке')
-    return True
+
+    if db_exists:
+        return True
+    else:
+        return False
 
 
-if __name__ == '__main__':
 
+if __name__ == "__main__":
     typer.run(main)
