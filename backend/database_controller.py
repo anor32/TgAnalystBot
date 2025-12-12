@@ -1,24 +1,21 @@
 from pprint import pprint
 
-from sqlalchemy import Select
-from sqlalchemy.orm import Session
+from sqlalchemy import Select, Connection, text
+from sqlalchemy.orm import Session, relationship
 
 from backend.config import engine
 from json import load
 
-from backend.models import Video
+from backend.models import Video, Base, VideoSnapshot
 
 
 class BaseService:
     model = None  # abstract field
 
 
-    def create_all(self,list_data:list[dict]|dict):
-        if  isinstance(list_data, dict):
-            list_data =  list(list_data)
-
+    def create_all(self,list_data: list[Base]):
         with Session(bind=engine) as session:
-            instances = [self.model(**data) for data in list_data]
+            instances = list_data
             session.add_all(instances)
             session.commit()
             for inst in instances:
@@ -28,15 +25,35 @@ class BaseService:
 
 class DBController(BaseService):
     model = Video
+    def separate_relation(self,obj:dict,model_two):
+        relation_models = []
+        for key,val in obj.items():
+            if isinstance(val,list):
+                for rel_model in val:
+                    model = model_two(**rel_model)
+                    relation_models.append(model)
+                    obj[key] = relation_models
+        new_model = self.model(**obj)
+        return new_model
+
+
     def load_from_json(self,json_path):
         with open(json_path, 'r') as f:
-            videos = load(f)
-            super().create_all(videos['videos'])
+            videos = load(f)['videos']
+            models_to_base =[]
+            for video in videos:
+                models_to_base.append(self.separate_relation(video, VideoSnapshot))
+            super().create_all(models_to_base)
+
+    def send_raw_sql_query(self,raw_query):
+        with engine.connect()  as conn:
+            query = text(raw_query)
+            conn.execute(query)
 
 
 
 
 if __name__ == '__main__':
     dbc = DBController()
-    dbc.load_from_json('../videos.json')
+
 
