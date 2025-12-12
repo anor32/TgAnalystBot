@@ -27,7 +27,7 @@ class BotAnalyst:
         @self.disp.message(F.text)
         async def listen_request(message: Message):
             user_query = f"!Запрос Пользователя {message.text}!"
-            with open('prompt.txt', 'r', encoding='utf-8') as f:
+            with open('../prompt.txt', 'r', encoding='utf-8') as f:
                 prompt = f.read() + user_query
             sql_query = self.ai_model.generate_sql_query(prompt)
             if sql_query.lower() == 'ошибка':
